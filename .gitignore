@@ -145,3 +145,11 @@ cython_debug/
 # OS metadata
 .DS_Store
 Thumbs.db
+
+# Ignore local python scratch files
+calculator.py
+firstprogram.py
+operators.py
+string_statements.py
+type_conversions.py
+
