@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Twinkle - Track, bookmark, and share Google Cloud BigQuery release notes and updates.">
+    <title>Twinkle - BigQuery Release Notes Dashboard</title>
+    <!-- Google Fonts: Outfit (headings) and Inter (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Twinkle Starry Night Background Elements -->
+    <div class="starry-sky" id="starry-sky"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon animate-spin-slow">
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+                        <!-- A sparkling star icon for Twinkle -->
+                        <path d="M12 1.5l3.086 6.253 6.9 1.002-4.993 4.867 1.179 6.873L12 17.25l-6.172 3.245 1.179-6.873-4.993-4.867 6.9-1.002L12 1.5z"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>Twinkle</h1>
+                    <span>BigQuery Release Tracker</span>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Live Sync</span>
+                </div>
+                <button id="refresh-btn" class="btn btn-primary" title="Refresh Release Notes">
+                    <svg class="icon spinner-icon" viewBox="0 0 24 24" width="20" height="20">
+                        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l.56-.56"/>
+                    </svg>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Dashboard -->
+        <section class="stats-section-container">
+            <div class="stats-grid">
+                <div class="stat-card" id="stat-total">
+                    <div class="stat-value">--</div>
+                    <div class="stat-label">Total Updates</div>
+                </div>
+                <div class="stat-card" id="stat-features">
+                    <div class="stat-value">--</div>
+                    <div class="stat-label">Features</div>
+                </div>
+                <div class="stat-card" id="stat-issues">
+                    <div class="stat-value">--</div>
+                    <div class="stat-label">Issues & Restores</div>
+                </div>
+                <div class="stat-card" id="stat-changes">
+                    <div class="stat-value">--</div>
+                    <div class="stat-label">Changes & Other</div>
+                </div>
+            </div>
+            
+            <!-- Category Distribution Bar (New Feature) -->
+            <div class="distribution-card">
+                <div class="distribution-header">
+                    <h4>Category Distribution</h4>
+                    <span id="distribution-labels">Features: 0% | Issues: 0% | Changes: 0%</span>
+                </div>
+                <div class="distribution-bar">
+                    <div class="dist-segment dist-features" style="width: 0%" title="Features"></div>
+                    <div class="dist-segment dist-issues" style="width: 0%" title="Issues"></div>
+                    <div class="dist-segment dist-changes" style="width: 0%" title="Changes"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filter & Search Controls -->
+        <section class="controls-section">
+            <div class="search-wrapper">
+                <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18">
+                    <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"/>
+                </svg>
+                <input type="text" id="search-input" placeholder="Search updates by keyword or tag..." autocomplete="off">
+            </div>
+            <div class="filters-wrapper" id="filters-container">
+                <button class="filter-pill active" data-filter="all">All</button>
+                <button class="filter-pill" data-filter="Feature">Features</button>
+                <button class="filter-pill" data-filter="Issue">Issues</button>
+                <button class="filter-pill" data-filter="Change">Changes</button>
+                <!-- Bookmarks Filter (New Feature) -->
+                <button class="filter-pill filter-starred" data-filter="starred">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" style="margin-right: 4px;">
+                        <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+                    </svg>
+                    <span>Bookmarks</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+            <!-- Loading Skeleton Screen -->
+            <div id="loading-skeleton" class="skeleton-container">
+                <div class="skeleton-group">
+                    <div class="skeleton-date"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                </div>
+                <div class="skeleton-group">
+                    <div class="skeleton-date"></div>
+                    <div class="skeleton-card"></div>
+                </div>
+            </div>
+
+            <!-- Error State -->
+            <div id="error-container" class="error-container hidden">
+                <div class="error-graphic">
+                    <svg viewBox="0 0 24 24" width="48" height="48">
+                        <path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                    </svg>
+                </div>
+                <h3>Failed to load release notes</h3>
+                <p id="error-message">Unable to fetch feed data. Please check your network connection and try again.</p>
+                <button id="error-retry-btn" class="btn btn-secondary">Try Again</button>
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-container" class="empty-container hidden">
+                <div class="empty-graphic">
+                    <svg viewBox="0 0 24 24" width="48" height="48">
+                        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"/>
+                    </svg>
+                </div>
+                <h3 id="empty-title">No updates found</h3>
+                <p id="empty-desc">Try refining your search query or choosing another filter category.</p>
+            </div>
+
+            <!-- Release Notes Feed / Timeline -->
+            <div id="notes-feed" class="notes-feed hidden">
+                <!-- Javascript will inject grouped updates here -->
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer-bar">
+            <p>Twinkle Release Tracker &copy; 2026. Made with Flask and starry vibes.</p>
+        </footer>
+    </div>
+
+    <!-- Tweet Composer Modal -->
+    <div id="tweet-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <svg class="x-logo" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                    <h3>Share on X (Twitter)</h3>
+                </div>
+                <button id="close-modal-btn" class="close-btn" title="Close Dialog">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <p class="modal-instruction">Edit your tweet before publishing. Twinkle automatically optimized this copy to fit the 280 character limit.</p>
+                <div class="tweet-textarea-wrapper">
+                    <textarea id="tweet-text" rows="6" maxlength="280"></textarea>
+                    <div class="char-count-badge" id="char-count">0 / 280</div>
+                </div>
+                
+                <!-- Helper preview box -->
+                <div class="tweet-preview-notice hidden" id="length-warning">
+                    <span class="warning-dot"></span>
+                    <span>Your text exceeds 280 characters. X (Twitter) may truncate it.</span>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button id="copy-tweet-btn" class="btn btn-secondary">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span>Copy Text</span>
+                </button>
+                <button id="publish-tweet-btn" class="btn btn-primary-tweet">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                    <span>Post to X</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">
+        <span id="toast-message">Copied to clipboard!</span>
+    </div>
+
+    <!-- Application Script -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
